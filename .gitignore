@@ -4,3 +4,4 @@ node_modules/
 .env
 *.pyc
 producer/rejected.jsonl
+consumer/*.db*
