@@ -5,3 +5,4 @@ node_modules/
 *.pyc
 producer/rejected.jsonl
 consumer/*.db*
+replay/replay_log.jsonl

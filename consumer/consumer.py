@@ -22,6 +22,8 @@ RETRY_TOPIC = "wiki.recentchange.retry"
 DLQ_TOPIC = "wiki.recentchange.dlq"
 MAIN_GROUP = "streamforge-main"
 RETRY_GROUP = "streamforge-retry"
+REPLAY_TOPIC = "wiki.recentchange.replay"
+REPLAY_GROUP = "streamforge-replay"
 DB_PATH = Path(__file__).resolve().parent / "processed.db"
 KNOWN_TYPES = {"edit", "new", "log", "categorize", "external"}
 
@@ -209,7 +211,8 @@ def wait_until_due(msg, stop):
 
 
 # ---------- Worker thread ----------
-def worker(topic, group, is_retry, producer, args, stop):
+def worker(topic, group, source, producer, args, stop):
+    is_retry = source == "retry"
     conn = open_db()
     deserializer = AvroDeserializer(SchemaRegistryClient({"url": REGISTRY}))
     consumer = Consumer({
@@ -220,7 +223,6 @@ def worker(topic, group, is_retry, producer, args, stop):
         "max.poll.interval.ms": 300000,
     })
     consumer.subscribe([topic])
-    source = "retry" if is_retry else "main"
     print(f"[{source}] worker started on {topic}")
     try:
         while not stop.is_set():
@@ -273,9 +275,11 @@ def main():
     stop = threading.Event()
     threads = [
         threading.Thread(target=worker, daemon=True,
-                         args=(MAIN_TOPIC, MAIN_GROUP, False, producer, args, stop)),
+                         args=(MAIN_TOPIC, MAIN_GROUP, "main", producer, args, stop)),
         threading.Thread(target=worker, daemon=True,
-                         args=(RETRY_TOPIC, RETRY_GROUP, True, producer, args, stop)),
+                         args=(RETRY_TOPIC, RETRY_GROUP, "retry", producer, args, stop)),
+        threading.Thread(target=worker, daemon=True,
+                         args=(REPLAY_TOPIC, REPLAY_GROUP, "replay", producer, args, stop)),
     ]
     for t in threads:
         t.start()
