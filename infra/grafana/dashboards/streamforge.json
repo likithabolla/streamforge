@@ -1,0 +1,71 @@
+{
+  "uid": "streamforge",
+  "title": "StreamForge Pipeline",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Consumer lag (main)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum(kafka_consumer_group_lag{group=\"streamforge-main\"})" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Messages in DLQ",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "streamforge_dlq_messages" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Processed per second",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "ops", "decimals": 1 }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "sum(rate(events_processed_total[1m]))" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Rejected in the last hour",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "fieldConfig": { "defaults": { "decimals": 0 }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "sum(increase(events_rejected_total[1h]))" }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Throughput (events/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(events_produced_total[1m]))", "legendFormat": "produced" },
+        { "refId": "B", "expr": "sum(rate(events_processed_total[1m]))", "legendFormat": "processed" }
+      ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Rejected, retried and DLQ rate (events/s)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(events_rejected_total[1m]))", "legendFormat": "rejected by producer" },
+        { "refId": "B", "expr": "sum(rate(events_retried_total[1m]))", "legendFormat": "retried" },
+        { "refId": "C", "expr": "sum(rate(events_dlq_total[1m]))", "legendFormat": "sent to DLQ" }
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Consumer lag by group",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [{ "refId": "A", "expr": "sum by (group) (kafka_consumer_group_lag)", "legendFormat": "{{group}}" }]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Messages per topic (log end offset)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [{ "refId": "A", "expr": "sum by (topic) (kafka_topic_end_offset)", "legendFormat": "{{topic}}" }]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "type": "record",
+  "name": "RecentChange",
+  "namespace": "com.streamforge.events",
+  "doc": "A Wikipedia/Wikimedia recent change event",
+  "fields": [
+    {
+      "name": "id",
+      "type": "long",
+      "doc": "Unique event/revision id"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "doc": "edit, new, log, categorize"
+    },
+    {
+      "name": "namespace",
+      "type": "int"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "user",
+      "type": "string"
+    },
+    {
+      "name": "bot",
+      "type": "boolean"
+    },
+    {
+      "name": "wiki",
+      "type": "string"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "doc": "Unix epoch seconds"
+    },
+    {
+      "name": "comment",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "Edit summary (added in v2)"
+    }
+  ]
+}

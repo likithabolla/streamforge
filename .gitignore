@@ -6,3 +6,4 @@ node_modules/
 producer/rejected.jsonl
 consumer/*.db*
 replay/replay_log.jsonl
+console/dist/
